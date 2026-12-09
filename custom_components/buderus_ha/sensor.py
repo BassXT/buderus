@@ -103,6 +103,7 @@ SENSOR_DESCRIPTIONS: tuple[BuderusSensorEntityDescription, ...] = (
             "summer_idle",
             "heating_auto",
             "heating_manual_off",
+            "heating_manual_on",
         ],
     ),
     BuderusSensorEntityDescription(
@@ -210,6 +211,10 @@ SENSOR_DESCRIPTIONS: tuple[BuderusSensorEntityDescription, ...] = (
             "auto",
             "manual_on_eco",
             "manual_on_high",
+            "td",
+            "extra",
+            "manual_off",
+            "manual_on_low",
         ],
     ),
     BuderusSensorEntityDescription(
@@ -368,7 +373,10 @@ SENSOR_DESCRIPTIONS: tuple[BuderusSensorEntityDescription, ...] = (
         translation_key="heating_circuit_control_type",
         resource_path="/heatingCircuits/hc1/controlType",
         device_class=SensorDeviceClass.ENUM,
-        options=["wdcoptimized", "wdcsimplified"],
+        # The resource reports four values. Two of them (`isrc`, `vbh`) are not in the tuple this
+        # integration shipped, so the sensor read unknown and warned once per poll for every plant that
+        # uses them (`isrc` is the panel's "Einzelraumgeführt").
+        options=["wdcoptimized", "wdcsimplified", "isrc", "vbh"],
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     BuderusSensorEntityDescription(
