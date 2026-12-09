@@ -12,6 +12,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import BuderusDataUpdateCoordinator
+from .circuits import circuit_placeholders, register_entities
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -77,10 +78,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: BuderusDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(
-        BuderusSelect(coordinator, description)
-        for description in SELECT_DESCRIPTIONS
-        if _resource_is_writeable(coordinator, description.resource_path)
+    register_entities(
+        entry, coordinator, SELECT_DESCRIPTIONS, BuderusSelect, async_add_entities,
+        lambda description: _resource_is_writeable(coordinator, description.resource_path),
     )
 
 
@@ -104,6 +104,7 @@ class BuderusSelect(CoordinatorEntity[BuderusDataUpdateCoordinator], SelectEntit
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = f"{coordinator.gateway_id}_{description.key}_select"
+        self._attr_translation_placeholders = circuit_placeholders(description.resource_path)
 
     @property
     def options(self) -> list[str]:
@@ -131,7 +132,7 @@ class BuderusSelect(CoordinatorEntity[BuderusDataUpdateCoordinator], SelectEntit
             return None
 
         option = self._value_to_option(str(value))
-        return option if option in self.entity_description.options else None
+        return option if option in self.options else None
 
     async def async_select_option(self, option: str) -> None:
         api_value = self.entity_description.option_to_value.get(option)

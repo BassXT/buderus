@@ -2,6 +2,8 @@
 
 Experimental Home Assistant custom integration for Buderus/Bosch systems exposed through an MX300/MX400/K30 gateway and the MyBuderus PointT API.
 
+**Development note:** The multi-circuit support in v0.4.0 was developed with AI assistance and reviewed by the project maintainer.
+
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BassXT&repository=buderus&category=integration)
 
 ## Disclaimer

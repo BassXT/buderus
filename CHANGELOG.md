@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 - Unreleased
+
+### Added
+
+- Discover heating circuits advertised by the gateway and create circuit-specific sensors, writable numbers, selects, and boost switches. Existing `hc1` entity IDs remain unchanged.
+- Add optional room-humidity sensors for circuits that return a valid percentage value.
+- Name additional-circuit entities with their circuit number and add them when the gateway reports new circuits.
+
+### Notes
+
+- This release builds on v0.3.0 and focuses on multi-circuit support. Real multi-circuit hardware validation is still required before publication.
+
+## 0.3.0 - 2026-12-09
+
+- Added gateway sensors and writable controls, recognized additional reported status values, and improved authentication recovery.
+
 ## 0.2.0 - 2026-08-27
 
 ### Added

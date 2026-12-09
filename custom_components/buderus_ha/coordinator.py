@@ -11,6 +11,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import BuderusApiError, BuderusAuthError, BuderusPointTClient
 from .const import DOMAIN, EMON_RESOURCE_PATHS, EMON_UPDATE_INTERVAL
 from .emon import extract_emon_values
+from .circuits import discover_heating_circuits
 
 LOGGER = logging.getLogger(__name__)
 
@@ -126,6 +127,7 @@ class BuderusDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.client = client
         self.gateway_id = gateway_id
+        self.heating_circuits: tuple[str, ...] = ("hc1",)
         self._emon_resources: dict[str, dict[str, Any]] = {}
         self._emon_next_update = 0.0
 
@@ -139,12 +141,26 @@ class BuderusDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except BuderusApiError as err:
             raise UpdateFailed(str(err)) from err
 
-        for path in RESOURCE_PATHS:
+        paths = [path for path in RESOURCE_PATHS if not path.startswith("/heatingCircuits/hc1/")]
+        for path in paths:
             try:
                 resources[path] = await self.client.get_resource(self.gateway_id, path)
             except BuderusApiError as err:
                 errors[path] = str(err)
                 LOGGER.debug("Failed to fetch %s: %s", path, err)
+
+        discovered = discover_heating_circuits(resources.get("/heatingCircuits", {}))
+        if discovered:
+            self.heating_circuits = discovered
+        circuit_paths = [path for path in RESOURCE_PATHS if path.startswith("/heatingCircuits/hc1/")]
+        for circuit in self.heating_circuits:
+            for template in circuit_paths:
+                path = template.replace("/hc1/", f"/{circuit}/", 1)
+                try:
+                    resources[path] = await self.client.get_resource(self.gateway_id, path)
+                except BuderusApiError as err:
+                    errors[path] = str(err)
+                    LOGGER.debug("Failed to fetch %s: %s", path, err)
 
         if not resources:
             raise UpdateFailed("No Buderus resources could be fetched")

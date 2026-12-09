@@ -1,14 +1,7 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Buderus MX300",
-        "description": "### One-time sign-in\n\n1. [Open the SingleKey login]({authorization_url}) and sign in with your Bosch account.\n2. The browser then tries to open `com.buderus.tt.dashtt://app/login?code=…` and fails. That is expected: the redirect belongs to the MyBuderus app, not to Home Assistant.\n3. Copy that address — the whole `com.buderus.tt.dashtt://…` URL, or only the `code=` value — and paste it below.\n\nIf your browser does not show the failed address (Safari hides it), use the developer tools instead: open them with F12 *before* signing in, keep the Network tab on \"Preserve log\", and copy the `Location` header of the last `/auth/connect/authorize/callback` request.\n\n{authorization_url}",
-        "data": {
-          "redirect_url": "Redirect URL or authorisation code",
-          "gateway_id": "Gateway ID"
-        }
-      }
+      "user": { "title": "Buderus MX300", "description": "### One-time sign-in\n\n1. [Open the SingleKey login]({authorization_url}) and sign in with your Bosch account.\n2. The browser then tries to open `com.buderus.tt.dashtt://app/login?code=…` and fails. That is expected: the redirect belongs to the MyBuderus app, not to Home Assistant.\n3. Copy that address — the whole `com.buderus.tt.dashtt://…` URL, or only the `code=` value — and paste it below.\n\nIf your browser does not show the failed address (Safari hides it), use the developer tools instead: open them with F12 *before* signing in, keep the Network tab on \"Preserve log\", and copy the `Location` header of the last `/auth/connect/authorize/callback` request.\n\n{authorization_url}", "data": { "redirect_url": "Redirect URL or authorisation code", "gateway_id": "Gateway ID" } }
     },
     "error": {
       "cannot_connect": "Could not connect to the Buderus/Bosch PointT API.",
@@ -106,7 +99,22 @@
       "working_time_heating": { "name": "Working time heating" },
       "working_time_dhw": { "name": "Working time DHW" },
       "working_time_cooling": { "name": "Working time cooling" },
-      "working_time_total": { "name": "Working time total" }
+      "working_time_total": { "name": "Working time total" },
+      "heating_circuit_operation_mode_numbered": { "name": "Heating circuit {circuit} operation mode", "state": { "auto": "Auto", "manual": "Manual", "off": "Off" } },
+      "heating_circuit_overall_status_numbered": { "name": "Heating circuit {circuit} overall status", "state": { "ch_enabled": "Heating enabled", "ch_disabled": "Heating disabled", "cooling_manual_on": "Cooling manual", "heating_auto": "Automatic heating", "heating_manual_off": "Manual heating off", "heating_manual_on": "Manual heating on", "summer_idle": "Summer idle" } },
+      "heating_circuit_active_switch_program_numbered": { "name": "Heating circuit {circuit} active switch program", "state": { "a": "Program A", "b": "Program B" } },
+      "heating_circuit_current_room_setpoint_numbered": { "name": "Heating circuit {circuit} current room setpoint" },
+      "heating_circuit_manual_room_setpoint_numbered": { "name": "Heating circuit {circuit} manual room setpoint" },
+      "heating_circuit_summer_winter_mode_numbered": { "name": "Heating circuit {circuit} summer/winter mode", "state": { "forced": "Forced", "off": "Off", "cooling": "Cooling" } },
+      "heating_circuit_heat_cool_mode_numbered": { "name": "Heating circuit {circuit} heat/cool mode", "state": { "cool": "Cool", "heat": "Heat", "heat_cool": "Heat/cool" } },
+      "heating_circuit_room_temperature_numbered": { "name": "Heating circuit {circuit} room temperature" },
+      "heating_circuit_room_humidity_numbered": { "name": "Heating circuit {circuit} room humidity" },
+      "heating_circuit_max_flow_temperature_numbered": { "name": "Heating circuit {circuit} max flow temperature" },
+      "heating_circuit_summer_winter_switch_mode_numbered": { "name": "Heating circuit {circuit} summer/winter switch mode", "state": { "automatic": "Automatic", "cooling": "Cooling", "forced": "Forced", "off": "Off" } },
+      "heating_circuit_summer_winter_threshold_numbered": { "name": "Heating circuit {circuit} summer/winter threshold" },
+      "heating_circuit_heating_type_numbered": { "name": "Heating circuit {circuit} heating type", "state": { "convector": "Convector", "floor": "Floor heating", "radiator": "Radiator" } },
+      "heating_circuit_control_type_numbered": { "name": "Heating circuit {circuit} control type", "state": { "wdcoptimized": "Weather compensated optimized", "wdcsimplified": "Weather compensated simplified", "isrc": "Room-led" } },
+      "heating_circuit_switch_program_mode_numbered": { "name": "Heating circuit {circuit} switch program mode", "state": { "free": "Free", "level": "Temperature level" } }
     },
     "number": {
       "heating_circuit_max_flow_temp": { "name": "Heating circuit max flow temperature" },
@@ -116,15 +124,22 @@
       "dhw_level_eco_temperature": { "name": "DHW level Eco plus temperature" },
       "dhw_level_low_temperature": { "name": "DHW level Eco temperature" },
       "dhw_level_comfort_temperature": { "name": "DHW level Comfort temperature" },
-      "heating_circuit_comfort_level": { "name": "Heating circuit Comfort level" }
+      "heating_circuit_comfort_level": { "name": "Heating circuit Comfort level" },
+      "heating_circuit_manual_room_setpoint_numbered": { "name": "Heating circuit {circuit} manual room setpoint" },
+      "heating_circuit_max_flow_temp_numbered": { "name": "Heating circuit {circuit} max flow temperature" },
+      "heating_circuit_boost_duration_numbered": { "name": "Heating circuit {circuit} boost duration" },
+      "heating_circuit_comfort_level_numbered": { "name": "Heating circuit {circuit} Comfort level" }
     },
     "select": {
       "heating_circuit_control_type": { "name": "Heating circuit control type", "state": { "wdcoptimized": "Weather-compensated (optimized)", "wdcsimplified": "Weather-compensated (simple)" } },
-      "dhw_operation_mode": { "name": "DHW operation mode", "state": { "eco": "Eco+", "high": "Comfort", "low": "Eco", "off": "Off", "ownprogram": "Auto" } }
+      "dhw_operation_mode": { "name": "DHW operation mode", "state": { "eco": "Eco+", "high": "Comfort", "low": "Eco", "off": "Off", "ownprogram": "Auto" } },
+      "heating_circuit_control_type_numbered": { "name": "Heating circuit {circuit} control type", "state": { "wdcoptimized": "Weather-compensated (optimized)", "wdcsimplified": "Weather-compensated (simple)" } },
+      "heating_circuit_operation_mode_numbered": { "name": "Heating circuit {circuit} operation mode", "state": { "auto": "Auto", "manual": "Manual", "off": "Off" } }
     },
     "switch": {
       "dhw_charge": { "name": "Extra hot water" },
-      "dhw_reduce_temperature_on_alarm": { "name": "DHW temperature reduction on alarm" }
+      "dhw_reduce_temperature_on_alarm": { "name": "DHW temperature reduction on alarm" },
+      "heating_circuit_boost_numbered": { "name": "Heating circuit {circuit} boost" }
     }
   }
 }

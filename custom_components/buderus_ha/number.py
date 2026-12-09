@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import BuderusDataUpdateCoordinator
+from .circuits import circuit_placeholders, register_entities
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -145,10 +146,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: BuderusDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(
-        BuderusNumber(coordinator, description)
-        for description in NUMBER_DESCRIPTIONS
-        if _resource_is_writeable(coordinator, description.resource_path)
+    register_entities(
+        entry, coordinator, NUMBER_DESCRIPTIONS, BuderusNumber, async_add_entities,
+        lambda description: _resource_is_writeable(coordinator, description.resource_path),
     )
 
 
@@ -172,6 +172,7 @@ class BuderusNumber(CoordinatorEntity[BuderusDataUpdateCoordinator], NumberEntit
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = f"{coordinator.gateway_id}_{description.key}_number"
+        self._attr_translation_placeholders = circuit_placeholders(description.resource_path)
 
     @property
     def native_value(self) -> float | None:

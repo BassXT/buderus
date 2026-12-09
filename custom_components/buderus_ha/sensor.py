@@ -33,6 +33,7 @@ from .const import (
 from .coordinator import BuderusDataUpdateCoordinator
 from .emon import emon_value, environmental_energy, total_electricity
 from .enum_helpers import enum_slug, enum_state
+from .circuits import circuit_placeholders, humidity_value, register_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -719,9 +720,17 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: BuderusDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(
-        BuderusSensor(coordinator, description)
-        for description in SENSOR_DESCRIPTIONS
+    register_entities(
+        entry, coordinator, SENSOR_DESCRIPTIONS, BuderusSensor, async_add_entities,
+        lambda description: (
+            not description.resource_path.startswith("/heatingCircuits/")
+            or description.resource_path.startswith("/heatingCircuits/hc1/")
+            or description.resource_path in coordinator.data["resources"]
+        ) and (
+            not description.resource_path.endswith("/actualHumidity")
+            or description.resource_path.startswith("/heatingCircuits/hc1/")
+            or humidity_value(coordinator.data["resources"].get(description.resource_path)) is not None
+        ),
     )
 
 
@@ -737,6 +746,7 @@ class BuderusSensor(CoordinatorEntity[BuderusDataUpdateCoordinator], SensorEntit
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = f"{coordinator.gateway_id}_{description.key}"
+        self._attr_translation_placeholders = circuit_placeholders(description.resource_path)
 
     @property
     def available(self) -> bool:
@@ -744,6 +754,8 @@ class BuderusSensor(CoordinatorEntity[BuderusDataUpdateCoordinator], SensorEntit
             return False
         if self.entity_description.requires_value:
             return self.native_value is not None
+        if self.entity_description.resource_path.startswith("/heatingCircuits/"):
+            return self.entity_description.resource_path in self.coordinator.data["resources"]
         return True
 
     @property
@@ -751,6 +763,9 @@ class BuderusSensor(CoordinatorEntity[BuderusDataUpdateCoordinator], SensorEntit
         resource = self.coordinator.data["resources"].get(self.entity_description.resource_path)
         if not resource:
             return None
+
+        if self.entity_description.key == "heating_circuit_room_humidity":
+            return humidity_value(resource)
 
         if self.entity_description.value_kind == "values_length":
             return len(resource.get("values") or [])

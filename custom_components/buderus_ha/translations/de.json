@@ -1,14 +1,7 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Buderus MX300",
-        "description": "### Einmalige Anmeldung\n\n1. [SingleKey-Anmeldung öffnen]({authorization_url}) und mit dem Bosch-Konto anmelden.\n2. Der Browser versucht danach, `com.buderus.tt.dashtt://app/login?code=…` zu öffnen, und scheitert. Das ist erwartet: die Weiterleitung gehört zur MyBuderus-App, nicht zu Home Assistant.\n3. Diese Adresse kopieren — die vollständige `com.buderus.tt.dashtt://…`-URL oder nur den `code=`-Wert — und unten einfügen.\n\nZeigt der Browser die gescheiterte Adresse nicht an (Safari versteckt sie), stattdessen die Entwicklerwerkzeuge nehmen: vor der Anmeldung mit F12 öffnen, im Netzwerk-Tab \"Preserve log\" einschalten und den `Location`-Header der letzten `/auth/connect/authorize/callback`-Anfrage kopieren.\n\n{authorization_url}",
-        "data": {
-          "redirect_url": "Weiterleitungs-URL oder Autorisierungscode",
-          "gateway_id": "Gateway-ID"
-        }
-      }
+      "user": { "title": "Buderus MX300", "description": "### Einmalige Anmeldung\n\n1. [SingleKey-Anmeldung öffnen]({authorization_url}) und mit dem Bosch-Konto anmelden.\n2. Der Browser versucht danach, `com.buderus.tt.dashtt://app/login?code=…` zu öffnen, und scheitert. Das ist erwartet: die Weiterleitung gehört zur MyBuderus-App, nicht zu Home Assistant.\n3. Diese Adresse kopieren — die vollständige `com.buderus.tt.dashtt://…`-URL oder nur den `code=`-Wert — und unten einfügen.\n\nZeigt der Browser die gescheiterte Adresse nicht an (Safari versteckt sie), stattdessen die Entwicklerwerkzeuge nehmen: vor der Anmeldung mit F12 öffnen, im Netzwerk-Tab \"Preserve log\" einschalten und den `Location`-Header der letzten `/auth/connect/authorize/callback`-Anfrage kopieren.\n\n{authorization_url}", "data": { "redirect_url": "Weiterleitungs-URL oder Autorisierungscode", "gateway_id": "Gateway-ID" } }
     },
     "error": {
       "cannot_connect": "Verbindung zur Buderus/Bosch PointT API fehlgeschlagen.",
@@ -106,7 +99,22 @@
       "working_time_heating": { "name": "Betriebsstunden Heizen" },
       "working_time_dhw": { "name": "Betriebsstunden Warmwasser" },
       "working_time_cooling": { "name": "Betriebsstunden Kühlen" },
-      "working_time_total": { "name": "Betriebsstunden gesamt" }
+      "working_time_total": { "name": "Betriebsstunden gesamt" },
+      "heating_circuit_operation_mode_numbered": { "name": "Heizkreis {circuit} Betriebsart", "state": { "auto": "Auto", "manual": "Manuell", "off": "Aus" } },
+      "heating_circuit_overall_status_numbered": { "name": "Heizkreis {circuit} Gesamtstatus", "state": { "ch_enabled": "Heizen aktiviert", "ch_disabled": "Heizen deaktiviert", "cooling_manual_on": "Kühlen manuell", "heating_auto": "Automatisches Heizen", "heating_manual_off": "Manuelles Heizen aus", "heating_manual_on": "Manuelles Heizen ein", "summer_idle": "Sommerpause" } },
+      "heating_circuit_active_switch_program_numbered": { "name": "Heizkreis {circuit} aktives Schaltprogramm", "state": { "a": "Programm A", "b": "Programm B" } },
+      "heating_circuit_current_room_setpoint_numbered": { "name": "Heizkreis {circuit} aktueller Raumsollwert" },
+      "heating_circuit_manual_room_setpoint_numbered": { "name": "Heizkreis {circuit} manueller Raumsollwert" },
+      "heating_circuit_summer_winter_mode_numbered": { "name": "Heizkreis {circuit} Sommer-/Winterbetrieb", "state": { "forced": "Erzwungen", "off": "Aus", "cooling": "Kühlen" } },
+      "heating_circuit_heat_cool_mode_numbered": { "name": "Heizkreis {circuit} Heiz-/Kühlmodus", "state": { "cool": "Kühlen", "heat": "Heizen", "heat_cool": "Heizen/Kühlen" } },
+      "heating_circuit_room_temperature_numbered": { "name": "Heizkreis {circuit} Raumtemperatur" },
+      "heating_circuit_room_humidity_numbered": { "name": "Heizkreis {circuit} Raumluftfeuchtigkeit" },
+      "heating_circuit_max_flow_temperature_numbered": { "name": "Heizkreis {circuit} maximale Vorlauftemperatur" },
+      "heating_circuit_summer_winter_switch_mode_numbered": { "name": "Heizkreis {circuit} Sommer-/Winter-Umschaltung", "state": { "automatic": "Automatisch", "cooling": "Kühlen", "forced": "Erzwungen", "off": "Aus" } },
+      "heating_circuit_summer_winter_threshold_numbered": { "name": "Heizkreis {circuit} Sommer-/Winter-Schwelle" },
+      "heating_circuit_heating_type_numbered": { "name": "Heizkreis {circuit} Heizart", "state": { "convector": "Konvektor", "floor": "Fußbodenheizung", "radiator": "Heizkörper" } },
+      "heating_circuit_control_type_numbered": { "name": "Heizkreis {circuit} Regelungsart", "state": { "wdcoptimized": "Außentemperaturgeführt optimiert", "wdcsimplified": "Außentemperaturgeführt einfach", "isrc": "Einzelraumgeführt" } },
+      "heating_circuit_switch_program_mode_numbered": { "name": "Heizkreis {circuit} Zeitprogramm-Modus", "state": { "free": "Frei", "level": "Temperaturniveau" } }
     },
     "number": {
       "heating_circuit_max_flow_temp": { "name": "Heizkreis max. Vorlauftemperatur" },
@@ -116,15 +124,22 @@
       "dhw_level_eco_temperature": { "name": "Warmwasser Eco+ Temperatur" },
       "dhw_level_low_temperature": { "name": "Warmwasser Eco Temperatur" },
       "dhw_level_comfort_temperature": { "name": "Warmwasser Komfort Temperatur" },
-      "heating_circuit_comfort_level": { "name": "Heizkreis Stufe Komfort" }
+      "heating_circuit_comfort_level": { "name": "Heizkreis Stufe Komfort" },
+      "heating_circuit_manual_room_setpoint_numbered": { "name": "Heizkreis {circuit} manueller Raumsollwert" },
+      "heating_circuit_max_flow_temp_numbered": { "name": "Heizkreis {circuit} max. Vorlauftemperatur" },
+      "heating_circuit_boost_duration_numbered": { "name": "Heizkreis {circuit} Boost-Dauer" },
+      "heating_circuit_comfort_level_numbered": { "name": "Heizkreis {circuit} Stufe Komfort" }
     },
     "select": {
       "heating_circuit_control_type": { "name": "Heizkreis Regelungsart", "state": { "wdcoptimized": "Witterungsgeführt (optimiert)", "wdcsimplified": "Witterungsgeführt (einfach)" } },
-      "dhw_operation_mode": { "name": "Warmwasser Betriebsart", "state": { "eco": "Eco+", "high": "Komfort", "low": "Eco", "off": "Aus", "ownprogram": "Auto" } }
+      "dhw_operation_mode": { "name": "Warmwasser Betriebsart", "state": { "eco": "Eco+", "high": "Komfort", "low": "Eco", "off": "Aus", "ownprogram": "Auto" } },
+      "heating_circuit_control_type_numbered": { "name": "Heizkreis {circuit} Regelungsart", "state": { "wdcoptimized": "Witterungsgeführt (optimiert)", "wdcsimplified": "Witterungsgeführt (einfach)" } },
+      "heating_circuit_operation_mode_numbered": { "name": "Heizkreis {circuit} Betriebsart", "state": { "auto": "Auto", "manual": "Manuell", "off": "Aus" } }
     },
     "switch": {
       "dhw_charge": { "name": "Extra-Warmwasser" },
-      "dhw_reduce_temperature_on_alarm": { "name": "Warmwasser Temperaturabsenkung bei Störung" }
+      "dhw_reduce_temperature_on_alarm": { "name": "Warmwasser Temperaturabsenkung bei Störung" },
+      "heating_circuit_boost_numbered": { "name": "Heizkreis {circuit} Boost" }
     }
   }
 }
