@@ -109,6 +109,17 @@ RESOURCE_PATHS: tuple[str, ...] = (
 )
 
 
+# These two resources are withdrawn (404) while nothing is running instead of
+# reporting zero: `hc1/boostRemainingTime` answers 145 minutes during a boost
+# and 404 without one, while `dhw1/chargeRemainingTime` answers 0.0. For these
+# paths the absence *is* the zero, so a 404 becomes a present-but-null resource
+# and the sensor reports 0. A timeout or a 5xx stays a failed fetch.
+_ABSENT_MEANS_ZERO: frozenset[str] = frozenset({
+    "/heatingCircuits/hc1/boostRemainingTime",
+    "/dhwCircuits/dhw1/chargeRemainingTime",
+})
+
+
 class BuderusDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetch all currently known read-only PointT resources."""
 
@@ -144,6 +155,8 @@ class BuderusDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 resources[path] = await self.client.get_resource(self.gateway_id, path)
             except BuderusApiError as err:
                 errors[path] = str(err)
+                if path in _ABSENT_MEANS_ZERO and err.status == 404:
+                    resources[path] = {"value": None}
                 LOGGER.debug("Failed to fetch %s: %s", path, err)
 
         if not resources:

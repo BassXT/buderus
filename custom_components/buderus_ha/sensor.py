@@ -47,6 +47,9 @@ class BuderusSensorEntityDescription(SensorEntityDescription):
     value_kind: str = "value"
     value_scale: float = 1.0
     requires_value: bool = False
+    # A remaining time answers null when nothing is running. That is not a
+    # missing reading; the entity reports 0 instead of unknown.
+    zero_when_null: bool = False
 
 
 ENERGY_KWH: dict[str, Any] = {
@@ -618,6 +621,8 @@ SENSOR_DESCRIPTIONS: tuple[BuderusSensorEntityDescription, ...] = (
 # Deliberately **not** here, because no entity can honestly show them: `gateway/thirdPartyLicenseInformation`
 # and `zones/configuration` (kilobyte blobs), `wifi/ssid` and `zones/list` (lists), the base64 `name` fields,
 # `hc1/switchPrograms/A` (answers null here) and `variableTariff/supportStatus` (a constant).
+_ZERO_WHEN_NULL: frozenset[str] = frozenset({"hc1_boost_remaining", "dhw_charge_remaining"})
+
 _EXTRA_SENSORS: tuple[tuple[str, str, Any, Any, str, tuple[str, ...], str], ...] = (
     # (key, resource path, unit, device_class, icon, options, kind)
     ("compressor_power_electrical", "/heatSources/compressor/powerElecActual",
@@ -692,6 +697,7 @@ SENSOR_DESCRIPTIONS += tuple(
         ),
         icon=icon,
         options=options or None,
+        zero_when_null=key in _ZERO_WHEN_NULL,
         entity_category=EntityCategory.DIAGNOSTIC,
     )
     for key, path, unit, device_class, icon, options, kind in _EXTRA_SENSORS
@@ -781,6 +787,8 @@ class BuderusSensor(CoordinatorEntity[BuderusDataUpdateCoordinator], SensorEntit
             return environmental_energy(resource)
 
         value = resource.get(self.entity_description.value_key)
+        if value is None and self.entity_description.zero_when_null:
+            return 0
         if value in (32767.0, -32768.0):
             return None
         if isinstance(value, (int, float)) and self.entity_description.value_scale != 1.0:
