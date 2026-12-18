@@ -11,7 +11,16 @@ from .const import DEFAULT_USER_AGENT, POINTT_BASE_URL
 
 
 class BuderusApiError(Exception):
-    """Raised when the Buderus/Bosch PointT API returns an unexpected response."""
+    """Raised when the Buderus/Bosch PointT API returns an unexpected response.
+
+    `status` carries the HTTP status when there was one: the coordinator has to
+    tell a 404 (the gateway withdraws this resource) from a timeout or a 5xx
+    (the request did not answer). 0 means no response at all.
+    """
+
+    def __init__(self, message: str, status: int = 0) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class BuderusAuthError(BuderusApiError):
@@ -117,7 +126,7 @@ class BuderusPointTClient:
                 )
             if response.status >= 400:
                 body = await response.text()
-                raise BuderusApiError(f"API request failed: {response.status} {body}")
+                raise BuderusApiError(f"API request failed: {response.status} {body}", status=response.status)
             if response.status == 204:
                 return None
             body = await response.text()
