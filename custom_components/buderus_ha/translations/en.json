@@ -12,6 +12,30 @@
       "reauth_successful": "Re-authentication was successful."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Refresh settings",
+        "description": "How often gateway data is read. Shorter intervals use more mobile data.",
+        "data": {
+          "fast_interval": "Temperatures & setpoints",
+          "dynamic_interval": "Statuses & modes",
+          "config_interval": "Settings & diagnostics",
+          "stats_interval": "Run hours & counters",
+          "emon_interval": "Energy counters",
+          "poll_dhw": "Hot water"
+        },
+        "data_description": {
+          "fast_interval": "Live temperatures and setpoints.",
+          "dynamic_interval": "Switches, modes and live statuses.",
+          "config_interval": "Settings and diagnostic values.",
+          "stats_interval": "Start counters and working hours.",
+          "emon_interval": "Lifetime energy meters.",
+          "poll_dhw": "Also read hot water circuits, temperatures and energy."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "actual_supply_temperature": { "name": "Supply temperature" },

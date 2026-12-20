@@ -202,7 +202,7 @@ class BuderusNumber(CoordinatorEntity[BuderusDataUpdateCoordinator], NumberEntit
             value,
             resource_type=resource.get("type"),
         )
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh_resource(self.entity_description.resource_path)
 
     @property
     def _resource(self) -> dict[str, Any] | None:

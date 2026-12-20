@@ -148,7 +148,7 @@ class BuderusSelect(CoordinatorEntity[BuderusDataUpdateCoordinator], SelectEntit
             api_value,
             resource_type=resource.get("type"),
         )
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh_resource(self.entity_description.resource_path)
 
     def _option_for(self, value: Any) -> str:
         """@brief Express a resource value in the vocabulary of this description.

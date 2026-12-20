@@ -8,6 +8,12 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+)
 
 from .api import BuderusApiError, BuderusAuthError, BuderusPointTClient
 from .auth import (
@@ -19,9 +25,16 @@ from .auth import (
 )
 from .const import (
     CONF_ACCESS_TOKEN,
+    CONF_CONFIG_INTERVAL,
+    CONF_DYNAMIC_INTERVAL,
+    CONF_EMON_INTERVAL,
     CONF_EXPIRES_AT,
+    CONF_FAST_INTERVAL,
     CONF_GATEWAY_ID,
+    CONF_POLL_DHW,
     CONF_REFRESH_TOKEN,
+    CONF_STATS_INTERVAL,
+    DEFAULT_OPTIONS,
     DOMAIN,
 )
 
@@ -131,4 +144,96 @@ class BuderusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=STEP_USER_DATA_SCHEMA,
             errors=errors,
             description_placeholders={"authorization_url": self._authorization_url},
+        )
+
+    @staticmethod
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> BuderusOptionsFlow:
+        return BuderusOptionsFlow()
+
+
+class BuderusOptionsFlow(config_entries.OptionsFlow):
+    """Configure polling intervals and optional resource groups."""
+
+    async def async_step_init(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> config_entries.ConfigFlowResult:
+        if user_input is not None:
+            for key in (
+                CONF_FAST_INTERVAL,
+                CONF_DYNAMIC_INTERVAL,
+                CONF_CONFIG_INTERVAL,
+                CONF_STATS_INTERVAL,
+                CONF_EMON_INTERVAL,
+            ):
+                user_input[key] = int(user_input[key])
+            return self.async_create_entry(title="", data=user_input)
+
+        current = {**DEFAULT_OPTIONS, **self.config_entry.options}
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_FAST_INTERVAL, default=current[CONF_FAST_INTERVAL]
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=15,
+                            max=300,
+                            step=15,
+                            unit_of_measurement="s",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_DYNAMIC_INTERVAL, default=current[CONF_DYNAMIC_INTERVAL]
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=1,
+                            max=60,
+                            step=1,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_CONFIG_INTERVAL, default=current[CONF_CONFIG_INTERVAL]
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=5,
+                            max=1440,
+                            step=5,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_STATS_INTERVAL, default=current[CONF_STATS_INTERVAL]
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=15,
+                            max=1440,
+                            step=5,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_EMON_INTERVAL, default=current[CONF_EMON_INTERVAL]
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=10,
+                            max=1440,
+                            step=5,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_POLL_DHW, default=current[CONF_POLL_DHW]
+                    ): BooleanSelector(),
+                }
+            ),
         )
