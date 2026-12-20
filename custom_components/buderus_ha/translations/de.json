@@ -12,6 +12,30 @@
       "reauth_successful": "Die erneute Anmeldung war erfolgreich."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Aktualisierung",
+        "description": "Wie oft Gateway-Daten gelesen werden. Kürzere Intervalle verbrauchen mehr mobile Daten.",
+        "data": {
+          "fast_interval": "Temperaturen & Sollwerte",
+          "dynamic_interval": "Status & Modi",
+          "config_interval": "Einstellungen & Diagnose",
+          "stats_interval": "Betriebsstunden & Zähler",
+          "emon_interval": "Energiezähler",
+          "poll_dhw": "Warmwasser"
+        },
+        "data_description": {
+          "fast_interval": "Aktuelle Temperaturen und Sollwerte.",
+          "dynamic_interval": "Schalter, Modi und aktuelle Status.",
+          "config_interval": "Einstellungen und Diagnosewerte.",
+          "stats_interval": "Startzähler und Betriebsstunden.",
+          "emon_interval": "Lebenslange Energiezähler.",
+          "poll_dhw": "Warmwasserkreise, Temperaturen und Energie lesen."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "actual_supply_temperature": { "name": "Vorlauftemperatur" },
